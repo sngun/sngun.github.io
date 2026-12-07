@@ -14,7 +14,7 @@
    LAYOUT: 상단 제목 → 입력|결과 2단 → 산출 기준표 → 연락처 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f2f2f2);--sub:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#d9d9d9,#2e2e2e);--panel:light-dark(#0c0c0c,#f2f2f2);--pink:light-dark(#fff,#0c0c0c);--soft:light-dark(#f4f4f4,#171717)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1140px;margin:0 auto}
 h1,h2{line-height:1.15;text-wrap:balance;margin:0}h2{font-size:24px;font-weight:900}
@@ -117,9 +117,65 @@ select{width:100%;min-height:52px;border:1.5px solid var(--ink);border-radius:10
     </div>
     <div class="bar" id="bar"></div>
     <div class="legend"><span style="--c:var(--pink)">첫 6개월</span><span style="--c:#8a8a8a">7~12개월</span><span style="--c:#4a4a4a">조정료</span></div>
+    <div class="acts">
+      <a class="go" href="#apply" id="goApply">이 견적으로 무료 상담 신청</a>
+      <a class="go2" id="smsBtn" href="sms:01071709363">문자로 바로 문의하기</a>
+    </div>
     <p class="note">부가세 별도, 예상 금액이에요. 실제 기장료는 거래 건수와 업무 범위를 확인한 뒤 확정돼요. 처음 상담하실 때 지난 신고 내역도 무료로 검토해 드려요.</p>
   </section>
 </div></main>
+
+<style>
+.acts{display:grid;gap:10px;margin-top:20px}
+.go,.go2{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:12px;font-weight:700;font-size:17px;text-decoration:none}
+.go{background:var(--pink);color:var(--panel)}
+.go2{border:1.5px solid var(--pink);color:var(--pink)}
+.apply{border-top:2px solid var(--ink)}
+.apply .in{max-width:640px}
+.apply p.lead{color:var(--sub);margin:8px 0 22px}
+.sum{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.6;margin-bottom:20px}
+.sum b{font-size:16px}
+.fg{display:grid;gap:16px}
+.fg label.l{margin-bottom:6px}
+.fg .req{font-weight:500;color:var(--sub);font-size:13px;margin-left:6px}
+.fg input[type=text],.fg input[type=tel],.fg textarea,.fg select{width:100%;border:1.5px solid var(--ink);border-radius:10px;padding:12px 14px;font:500 17px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+.fg input[type=text],.fg input[type=tel]{min-height:54px}
+.fg textarea{min-height:96px;resize:vertical}
+.fg input:focus,.fg textarea:focus,.fg select:focus{outline:3px solid var(--sub);outline-offset:2px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.agree{border:1px solid var(--line);border-radius:12px;padding:6px 14px}
+.agree .chk{align-items:flex-start;padding:8px 0}.agree .chk input{margin-top:3px;flex:none}
+.agree details{font-size:14px;color:var(--sub);padding:0 0 10px 32px}
+.agree summary{cursor:pointer;min-height:32px}
+.submit{min-height:58px;border:0;border-radius:12px;background:var(--panel);color:var(--pink);font:700 18px "Noto Sans KR",sans-serif;cursor:pointer}
+.submit:disabled{opacity:.5;cursor:default}
+.msg{font-size:15px;font-weight:700;min-height:22px}
+.done{background:var(--panel);color:var(--pink);border-radius:16px;padding:28px 24px}
+.done h3{margin:0 0 8px;font-size:24px}
+.done p{margin:0;opacity:.85}
+</style>
+<section class="band apply" id="apply"><div class="wrap"><div class="in">
+  <h2>이 견적으로 무료 상담 신청</h2>
+  <p class="lead">이름과 연락처만 남겨 주세요. 공인회계사가 직접 연락드리고, 지난 신고 내역 무료 검토도 함께 안내해 드려요.</p>
+  <div class="sum" id="sum"></div>
+  <form id="lead" class="fg" novalidate>
+    <div><label class="l" for="ln">이름<span class="req">필수</span></label><input type="text" id="ln" autocomplete="name" maxlength="40"></div>
+    <div><label class="l" for="lp">연락처<span class="req">필수</span></label><input type="tel" id="lp" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000" maxlength="20"></div>
+    <div><label class="l" for="lc">회사명 또는 업종<span class="req">선택</span></label><input type="text" id="lc" maxlength="80" placeholder="예: 을지로 카페, 온라인 쇼핑몰"></div>
+    <div><label class="l" for="lt">연락 희망 시간<span class="req">선택</span></label>
+      <select id="lt"><option value="">언제든 괜찮아요</option><option>평일 오전 (9~12시)</option><option>평일 오후 (13~18시)</option><option>평일 저녁 (18시 이후)</option><option>문자로 먼저 연락 주세요</option></select></div>
+    <div><label class="l" for="lm">궁금한 점<span class="req">선택</span></label><textarea id="lm" maxlength="800" placeholder="예: 지금 세무사에게 맡기고 있는데 옮기면 어떤 절차가 필요한지 궁금해요"></textarea></div>
+    <div class="hp" aria-hidden="true"><label for="lw">웹사이트</label><input type="text" id="lw" tabindex="-1" autocomplete="off"></div>
+    <div class="agree">
+      <label class="chk"><input type="checkbox" id="ag1"> <span><b>[필수]</b> 개인정보 수집·이용에 동의해요</span></label>
+      <details><summary>내용 보기</summary>수집 목적: 견적 상담 연락 및 상담 진행 / 수집 항목: 이름, 연락처, 회사명·업종, 연락 희망 시간, 문의 내용, 계산기 입력값 / 보유 기간: 상담 종료 후 1년, 이후 지체 없이 파기 / 동의를 거부할 수 있으며, 거부하시면 상담 신청이 접수되지 않아요. 수집자: 가현회계법인 공인회계사 김승언 (kim@gahyunacc.com)</details>
+      <label class="chk"><input type="checkbox" id="ag2"> <span>[선택] 세무 일정·절세 정보 안내(광고성 정보) 문자 수신에 동의해요</span></label>
+    </div>
+    <button class="submit" id="sb" type="submit">상담 신청하기</button>
+    <div class="msg" id="lmsg" role="status"></div>
+  </form>
+  <div class="done" id="done" hidden><h3>신청이 접수됐어요</h3><p>영업일 기준 하루 안에 연락드릴게요. 급하시면 010-7170-9363으로 바로 전화 주셔도 돼요.</p></div>
+</div></div></section>
 
 <style>
 .basis{border-top:2px solid var(--ink)}
@@ -187,9 +243,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{word-break:keep-al
  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);color:var(--pink);padding:12px 18px calc(12px + env(safe-area-inset-bottom));justify-content:space-between;align-items:center;gap:12px;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
  .mbar small{display:block;font-size:14px;opacity:.75}.mbar b{font-size:26px;font-weight:900}
  .mbar .r{text-align:right}.mbar .r b{font-size:20px}
+ .mbar{gap:10px}.mbar b{font-size:22px}.mbar .r b{font-size:17px}.mgo{flex:none;background:var(--pink);color:var(--panel);text-decoration:none;font-weight:700;font-size:15px;padding:12px 14px;border-radius:10px}
+ .mbar.hide{display:none}
 }
 </style>
-<div class="mbar" aria-hidden="true"><div><small>첫 6개월 월 기장료</small><b class="num" id="bD"></b></div><div class="r"><small>첫해 총 예상</small><b class="num" id="bY"></b></div></div>
+<div class="mbar" id="mbar"><div><small>첫 6개월 월 기장료</small><b class="num" id="bD"></b></div><div class="r"><small>첫해 총 예상</small><b class="num" id="bY"></b></div><a class="mgo" href="#apply">상담 신청</a></div>
 
 <script>
 {
@@ -223,7 +281,7 @@ function calc(){
   $('mList').textContent = '정가 '+won(m);
   $('mList2').textContent = won(m); $('adj').textContent = won(adj);
   $('adjL').textContent = (t==='corp'?'법인세':'종합소득세')+' 신고 수수료 (연 1회)';
-  $('y1').textContent = won(y); $('bD').textContent = won(md); $('bY').textContent = won(y); $('save').textContent = won(m*DISC*DISC_MONTHS);
+  window.EST={type:b.name,revenue:rev,employees:emp,freelancer:$('free').checked?'있음':'없음',industry:$('ind').selectedOptions[0].text,feeList:won(m),feeDiscount:won(md),adjust:won(adj),firstYear:won(y)}; updLead(); $('y1').textContent = won(y); $('bD').textContent = won(md); $('bY').textContent = won(y); $('save').textContent = won(m*DISC*DISC_MONTHS);
   $('bar').innerHTML = [[p1,'var(--pink)'],[p2,'#8a8a8a'],[adj,'#4a4a4a']].map(([v,c])=>`<i style="width:${v/y*100}%;background:${c}"></i>`).join('');
   $('revTxt').textContent = '연매출 '+man(rev);
   $('revWarn').textContent = (t==='simple'&&rev>=SIMPLE_LIMIT) ? '연매출 1억 400만 원 이상이면 일반과세자로 바뀌어요. 개인 일반과세로 계산해 보세요.' : '';
@@ -234,6 +292,33 @@ $('rev').addEventListener('input',()=>{const v=toN($('rev').value);$('revR').val
 $('revR').addEventListener('input',()=>{$('rev').value=(+$('revR').value).toLocaleString('ko-KR');calc();});
 $('emp').addEventListener('input',()=>{$('emp').value=toN($('emp').value);calc();});
 document.querySelectorAll('input[name=t],#free,#ind').forEach(e=>e.addEventListener('change',calc));
+/* ===== 상담 신청 ===== */
+const LEAD_ENDPOINT = ''; // 구글 Apps Script 웹 앱 주소를 여기에 넣어요
+function updLead(){
+  const E=window.EST; if(!E||!$('sum')) return;
+  $('sum').innerHTML='<b>계산하신 조건</b><br>'+[E.type,'연매출 '+man(E.revenue),'직원 '+E.employees+'명','프리랜서·일용직 '+E.freelancer,E.industry].join(' · ')+'<br>첫 6개월 월 '+E.feeDiscount+' → 이후 월 '+E.feeList+' · 연 신고 수수료 '+E.adjust;
+  const body='[기장료 상담 문의]\n'+E.type+' / 연매출 '+man(E.revenue)+' / 직원 '+E.employees+'명\n예상 월 기장료 '+E.feeList+' (첫 6개월 '+E.feeDiscount+')\n이름: \n업종: ';
+  $('smsBtn').href='sms:01071709363?&body='+encodeURIComponent(body);
+}
+const okPhone=v=>/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(v.replace(/\s/g,''));
+$('lead').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const msg=$('lmsg'), name=$('ln').value.trim(), phone=$('lp').value.trim();
+  if(!name){msg.textContent='이름을 입력해 주세요.';$('ln').focus();return;}
+  if(!okPhone(phone)){msg.textContent='연락처를 010-0000-0000 형식으로 입력해 주세요.';$('lp').focus();return;}
+  if(!$('ag1').checked){msg.textContent='개인정보 수집·이용에 동의해 주셔야 신청할 수 있어요.';return;}
+  if(!LEAD_ENDPOINT){msg.textContent='온라인 신청 준비 중이에요. 010-7170-9363으로 연락 주세요.';return;}
+  const data=Object.assign({},window.EST,{name,phone,company:$('lc').value.trim(),time:$('lt').value,message:$('lm').value.trim(),
+    website:$('lw').value,privacy:true,marketing:$('ag2').checked,source:document.referrer||'direct'});
+  $('sb').disabled=true; msg.textContent='보내는 중이에요…';
+  try{
+    await fetch(LEAD_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
+    $('lead').hidden=true; $('done').hidden=false; $('mbar').classList.add('hide');
+    $('done').scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(e){
+    $('sb').disabled=false; msg.textContent='전송에 실패했어요. 010-7170-9363으로 연락 주세요.';
+  }
+});
 $('rev').value=(20000).toLocaleString('ko-KR');
 calc();
 }
