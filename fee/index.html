@@ -293,7 +293,7 @@ $('revR').addEventListener('input',()=>{$('rev').value=(+$('revR').value).toLoca
 $('emp').addEventListener('input',()=>{$('emp').value=toN($('emp').value);calc();});
 document.querySelectorAll('input[name=t],#free,#ind').forEach(e=>e.addEventListener('change',calc));
 /* ===== 상담 신청 ===== */
-const LEAD_ENDPOINT = ''; // 구글 Apps Script 웹 앱 주소를 여기에 넣어요
+const LEAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzGrSwj18Rj89jsFnosGbJiTJ7Tsr0HuP3eXn8OxcxSad1kBUaMrgWqWzeBwDFaxUNb/exec'; // 구글 Apps Script 웹 앱 주소를 여기에 넣어요
 function updLead(){
   const E=window.EST; if(!E||!$('sum')) return;
   $('sum').innerHTML='<b>계산하신 조건</b><br>'+[E.type,'연매출 '+man(E.revenue),'직원 '+E.employees+'명','프리랜서·일용직 '+E.freelancer,E.industry].join(' · ')+'<br>첫 6개월 월 '+E.feeDiscount+' → 이후 월 '+E.feeList+' · 연 신고 수수료 '+E.adjust;
