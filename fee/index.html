@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기장료 계산기 · 가현회계법인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 회계사의 견적서 — 단정하고 숫자가 주인공
+   IDEA: 인쇄된 견적서 한 장, 계산 결과가 먹으로 크게 찍힌다
+   PICTURE: 입력 옆에 큰 월 기장료 숫자와 첫해 비용 막대
+   COLOUR/TYPE: 흑백 단색, Noto Sans KR 900/400
+   LAYOUT: 상단 제목 → 입력|결과 2단 → 산출 기준표 → 연락처 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f2f2f2);--sub:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#d9d9d9,#2e2e2e);--panel:light-dark(#0c0c0c,#f2f2f2);--pink:light-dark(#fff,#0c0c0c);--soft:light-dark(#f4f4f4,#171717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1140px;margin:0 auto}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}h2{font-size:24px;font-weight:900}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+
+</head>
+<body>
+
+<style>
+.top{border-bottom:2px solid var(--ink);padding-bottom:20px;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:900}
+.top p{margin:8px 0 0;color:var(--sub)}
+.who{text-align:right;font-size:14px;color:var(--sub)}.who b{color:var(--ink);font-size:16px}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap top">
+  <div><h1>우리 회사 기장료, 바로 계산해 보세요</h1>
+  <p>사업자 유형, 연매출, 직원 수만 넣으면 월 기장료와 첫해 비용이 나와요.</p></div>
+  <div class="who"><b>가현회계법인</b>공인회계사 김승언 상무</div>
+</div></header>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;margin:0 0 22px;padding:0}
+legend,label.l{font-weight:700;font-size:15px;margin-bottom:8px;display:block}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg input{position:absolute;opacity:0}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px;text-align:center;font-size:15px;cursor:pointer;border-left:1.5px solid var(--ink)}
+.seg label:first-of-type{border-left:0}
+.seg input:checked+label{background:var(--panel);color:var(--pink);font-weight:700}
+.seg input:focus-visible+label{outline:3px solid var(--sub);outline-offset:-4px}
+.field{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:10px;padding:0 14px;min-height:52px;background:var(--bg)}
+.field input{flex:1;border:0;background:none;color:var(--ink);font:700 20px "Noto Sans KR",sans-serif;padding:10px 0;width:100%}
+.field input:focus{outline:none}.field:focus-within{outline:3px solid var(--sub);outline-offset:2px}
+.field span{color:var(--sub);font-size:15px;white-space:nowrap}
+input[type=range]{width:100%;margin-top:12px;accent-color:var(--ink);height:28px}
+.hint{font-size:13px;color:var(--sub);margin-top:6px}.warn{font-size:13px;margin-top:6px;font-weight:700}
+select{width:100%;min-height:52px;border:1.5px solid var(--ink);border-radius:10px;padding:0 12px;font:500 16px "Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--ink)}
+.res{background:var(--panel);color:var(--pink);border-radius:16px;padding:clamp(22px,3vw,34px);position:sticky;top:16px}
+.res .k{font-size:14px;opacity:.75}
+.big{font-size:clamp(44px,7vw,68px);font-weight:900;line-height:1.05;margin:4px 0 2px}
+.big small{font-size:20px;font-weight:500}
+.strike{text-decoration:line-through;opacity:.6;font-size:16px}
+.rows{margin-top:22px;border-top:1px solid color-mix(in srgb,var(--pink) 30%,transparent)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--pink) 18%,transparent);font-size:15px}
+.row b{font-size:17px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:20px 0 8px;background:color-mix(in srgb,var(--pink) 15%,transparent)}
+.bar i{display:block;height:100%;transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;opacity:.85}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.badge{display:inline-block;border:1px solid var(--pink);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;margin-bottom:14px}
+.note{font-size:13px;opacity:.7;margin-top:16px;line-height:1.5}
+</style>
+<main class="band"><div class="wrap calc">
+  <form id="f" autocomplete="off">
+    <fieldset><legend>사업자 유형</legend>
+      <div class="seg">
+        <input type="radio" name="t" id="t1" value="ind" checked><label for="t1">개인 일반과세</label>
+        <input type="radio" name="t" id="t2" value="simple"><label for="t2">개인 간이과세</label>
+        <input type="radio" name="t" id="t3" value="corp"><label for="t3">법인</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <label class="l" for="rev">연매출 (직전 연도 또는 예상)</label>
+      <div class="field"><input id="rev" inputmode="numeric" value="20000"><span>만원</span></div>
+      <input type="range" id="revR" min="0" max="500000" step="1000" value="20000" aria-label="연매출 슬라이더">
+      <div class="hint" id="revTxt"></div><div class="warn" id="revWarn"></div>
+    </fieldset>
+    <fieldset>
+      <label class="l" for="emp">상시 직원 수 (대표 제외)</label>
+      <div class="field"><input id="emp" inputmode="numeric" value="2"><span>명</span></div>
+      <label class="chk"><input type="checkbox" id="free"> 프리랜서(3.3%)·일용직 지급이 매달 있어요</label>
+    </fieldset>
+    <fieldset>
+      <label class="l" for="ind">업종 특성</label>
+      <select id="ind">
+        <option value="0">일반 (도소매·서비스·제조 등)</option>
+        <option value="1">거래 건수가 많음 (온라인몰·배달·오픈마켓)</option>
+        <option value="2">면세 또는 과세·면세 겸영</option>
+      </select>
+    </fieldset>
+  </form>
+
+  <section class="res" aria-live="polite">
+    <div class="badge">소개 고객 혜택 · 첫 6개월 <span id="dr"></span> 할인</div>
+    <div class="k">첫 6개월 월 기장료</div>
+    <div class="big num" id="mDisc"></div>
+    <div class="strike num" id="mList"></div>
+    <div class="rows">
+      <div class="row"><span>7개월째부터 월 기장료</span><b class="num" id="mList2"></b></div>
+      <div class="row"><span id="adjL">연 1회 결산·신고 수수료(조정료)</span><b class="num" id="adj"></b></div>
+      <div class="row"><span>첫해 총 예상 비용</span><b class="num" id="y1"></b></div>
+      <div class="row"><span>할인으로 아끼는 금액</span><b class="num" id="save"></b></div>
+    </div>
+    <div class="bar" id="bar"></div>
+    <div class="legend"><span style="--c:var(--pink)">첫 6개월</span><span style="--c:#8a8a8a">7~12개월</span><span style="--c:#4a4a4a">조정료</span></div>
+    <p class="note">부가세 별도, 예상 금액이에요. 실제 기장료는 거래 건수와 업무 범위를 확인한 뒤 확정돼요. 처음 상담하실 때 지난 신고 내역도 무료로 검토해 드려요.</p>
+  </section>
+</div></main>
+
+<style>
+.basis{border-top:2px solid var(--ink)}
+.basis p{color:var(--sub);max-width:70ch}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:14px;color:var(--sub);font-weight:500;border-bottom:1.5px solid var(--ink)}
+tr.on td{background:var(--soft);font-weight:700}
+.adds{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.adds div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15px}
+.adds b{display:block;font-size:18px}
+</style>
+<section class="band basis"><div class="wrap">
+  <h2>이렇게 계산해요</h2>
+  <p>월 기장료는 매출 구간별 기본료에 직원 수와 업종 특성에 따른 가산액을 더해 정해요. 지금 입력하신 구간은 표에 굵게 표시돼요.</p>
+  <div class="scroll"><table id="tb"></table></div>
+  <div class="adds">
+    <div><b class="num">+10,000원</b>상시 직원 1명당 (원천세·4대보험 신고)</div>
+    <div><b class="num">+10,000원</b>프리랜서·일용직 지급 신고가 매달 있을 때</div>
+    <div><b class="num">+20,000원</b>온라인몰·배달 등 거래 건수가 많은 업종</div>
+    <div><b class="num">+10,000원</b>면세 또는 과세·면세 겸영 사업자</div>
+  </div>
+</div></section>
+
+<style>
+.cta{background:var(--panel);color:var(--pink)}
+.cta .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+.cta h2{font-size:clamp(24px,3.4vw,32px)}
+.cta p{margin:8px 0 0;opacity:.75}
+.cts{display:grid;gap:8px;font-size:17px}
+.cts a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+</style>
+<footer class="band cta"><div class="wrap">
+  <div><h2>정확한 견적은 상담에서 드려요</h2>
+  <p>가현회계법인 │ 공인회계사 김승언 상무 · 무료 초기 상담</p></div>
+  <div class="cts">
+    <div>📱 <span class="num">010-7170-9363</span></div>
+    <div>📧 kim@gahyunacc.com</div>
+    <div>🔗 <a href="https://blog.naver.com/tax-agent-4-u">blog.naver.com/tax-agent-4-u</a></div>
+  </div>
+</div></footer>
+
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{word-break:keep-all;overflow-wrap:anywhere}.who b{display:block}
+.mbar{display:none}
+@media(max-width:820px){
+ body{font-size:18px;padding-bottom:96px}
+ .band{padding:24px 18px}
+ .top{padding-bottom:16px}.top h1{font-size:30px}.top p{font-size:17px}.who{text-align:left;font-size:15px}
+ legend,label.l{font-size:18px}
+ .seg label{min-height:60px;font-size:17px;line-height:1.3}
+ .field{min-height:60px}.field input{font-size:24px}.field span{font-size:17px}
+ select{min-height:60px;font-size:17px}
+ .chk{font-size:17px;min-height:52px}.chk input{width:26px;height:26px}
+ .hint,.warn{font-size:15px}
+ .res{position:static;padding:24px 20px}.res .k{font-size:16px}
+ .big{font-size:52px}.strike{font-size:18px}.badge{font-size:15px;padding:5px 14px}
+ .row{font-size:17px;padding:14px 0}.row b{font-size:19px}
+ .legend{font-size:15px}.note{font-size:15px}
+ h2{font-size:26px}.basis p{font-size:17px}
+ table{font-size:16px}th,td{padding:12px 6px}thead th{font-size:15px}
+ .adds div{font-size:17px}.adds b{font-size:20px}
+ .cta h2{font-size:26px}.cta p,.cts{font-size:18px}
+ .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);color:var(--pink);padding:12px 18px calc(12px + env(safe-area-inset-bottom));justify-content:space-between;align-items:center;gap:12px;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+ .mbar small{display:block;font-size:14px;opacity:.75}.mbar b{font-size:26px;font-weight:900}
+ .mbar .r{text-align:right}.mbar .r b{font-size:20px}
+}
+</style>
+<div class="mbar" aria-hidden="true"><div><small>첫 6개월 월 기장료</small><b class="num" id="bD"></b></div><div class="r"><small>첫해 총 예상</small><b class="num" id="bY"></b></div></div>
+
+<script>
+{
+/* ===== 산출 기준 (여기 숫자만 고치면 전체가 바뀌어요) ===== */
+const DISC = 0.30, DISC_MONTHS = 6;
+const BANDS = {
+  ind:   {name:'개인 일반과세', rows:[[10000,80000,300000],[30000,100000,400000],[50000,130000,600000],[100000,160000,800000],[Infinity,200000,1000000]]},
+  simple:{name:'개인 간이과세', rows:[[Infinity,60000,200000]]},
+  corp:  {name:'법인',         rows:[[30000,150000,500000],[100000,200000,700000],[300000,250000,1000000],[500000,300000,1300000],[Infinity,350000,1600000]]}
+};
+const PER_EMP = 10000, FREE_ADD = 10000, IND_ADD = [0,20000,10000];
+const SIMPLE_LIMIT = 10400; // 간이과세 기준금액 1억 400만원
+/* ======================================================== */
+const $ = id => document.getElementById(id);
+const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+const man = v => v>=10000 ? (v/10000).toLocaleString('ko-KR',{maximumFractionDigits:2})+'억 원' : v.toLocaleString('ko-KR')+'만 원';
+const toN = s => Math.max(0, parseInt(String(s).replace(/[^0-9]/g,''))||0);
+const label = (rows,i) => { const lo=i?rows[i-1][0]:0, hi=rows[i][0];
+  return hi===Infinity ? (lo?man(lo)+' 이상':'전 구간') : (lo?man(lo)+' ~ ':'')+man(hi)+' 미만'; };
+
+function calc(){
+  const t = document.querySelector('input[name=t]:checked').value;
+  const rev = toN($('rev').value), emp = toN($('emp').value);
+  const b = BANDS[t]; const i = b.rows.findIndex(r => rev < r[0]);
+  const [,base,adj] = b.rows[i];
+  const m = base + emp*PER_EMP + ($('free').checked?FREE_ADD:0) + IND_ADD[+$('ind').value];
+  const md = m*(1-DISC);
+  const p1 = md*DISC_MONTHS, p2 = m*(12-DISC_MONTHS), y = p1+p2+adj;
+  $('dr').textContent = Math.round(DISC*100)+'%';
+  $('mDisc').innerHTML = Math.round(md).toLocaleString('ko-KR')+'<small>원</small>';
+  $('mList').textContent = '정가 '+won(m);
+  $('mList2').textContent = won(m); $('adj').textContent = won(adj);
+  $('adjL').textContent = (t==='corp'?'법인세':'종합소득세')+' 신고 수수료 (연 1회)';
+  $('y1').textContent = won(y); $('bD').textContent = won(md); $('bY').textContent = won(y); $('save').textContent = won(m*DISC*DISC_MONTHS);
+  $('bar').innerHTML = [[p1,'var(--pink)'],[p2,'#8a8a8a'],[adj,'#4a4a4a']].map(([v,c])=>`<i style="width:${v/y*100}%;background:${c}"></i>`).join('');
+  $('revTxt').textContent = '연매출 '+man(rev);
+  $('revWarn').textContent = (t==='simple'&&rev>=SIMPLE_LIMIT) ? '연매출 1억 400만 원 이상이면 일반과세자로 바뀌어요. 개인 일반과세로 계산해 보세요.' : '';
+  $('tb').innerHTML = '<thead><tr><th>'+b.name+' 연매출</th><th>월 기본료</th><th>연 신고 수수료</th></tr></thead><tbody>'+
+    b.rows.map((r,k)=>`<tr class="${k===i?'on':''}"><td>${label(b.rows,k)}</td><td class="num">${won(r[1])}${r[0]===Infinity&&b.rows.length>1?'~':''}</td><td class="num">${won(r[2])}${r[0]===Infinity&&b.rows.length>1?'~':''}</td></tr>`).join('')+'</tbody>';
+}
+$('rev').addEventListener('input',()=>{const v=toN($('rev').value);$('revR').value=Math.min(v,500000);$('rev').value=v.toLocaleString('ko-KR');calc();});
+$('revR').addEventListener('input',()=>{$('rev').value=(+$('revR').value).toLocaleString('ko-KR');calc();});
+$('emp').addEventListener('input',()=>{$('emp').value=toN($('emp').value);calc();});
+document.querySelectorAll('input[name=t],#free,#ind').forEach(e=>e.addEventListener('change',calc));
+$('rev').value=(20000).toLocaleString('ko-KR');
+calc();
+}
+</script>
+</body>
+</html>
